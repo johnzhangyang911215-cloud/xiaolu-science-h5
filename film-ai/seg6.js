@@ -4,7 +4,7 @@ window.SEG6 = (function () {
   const { lin, mix, eOut, win } = window.PV;
   const C = window.FILM.cues;
   const NS = 'http://www.w3.org/2000/svg';
-  const GOLD = '#a8773a', INK = '#3b2f25', SOFT = '#7b6a5b';
+  const GOLD = '#9a6828', INK = '#2b2118', SOFT = '#574637';
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs, parent, txt) => {
     const e = document.createElementNS(NS, tag);
@@ -80,10 +80,10 @@ window.SEG6 = (function () {
       L.t1.style.filter = `blur(${(1 - eOut(lin(t, L.tin + 0.3, L.tin + 0.75))) * 6}px)`;
     });
     show(schema, Math.min(lin(t, C.labelPowder + 0.6, C.labelPowder + 1.1), back) * 0.9);
-    // 收束字幕
-    const la = win(t, 54.4 + 1.0, 57.45, 0.7, 0.45);
+    // 收束字幕（提前 0.45s 出现，留足阅读时间）
+    const la = win(t, 54.95, 57.45, 0.6, 0.42);
     show($('t-lock'), la);
-    $('t-lock').style.transform = `translateY(${(1 - eOut(lin(t, 55.4, 56.2))) * 12}px)`;
+    $('t-lock').style.transform = `translateY(${(1 - eOut(lin(t, 54.95, 55.75))) * 12}px)`;
   }
   return { build, render, cam };
 })();

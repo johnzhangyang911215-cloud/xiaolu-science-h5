@@ -94,6 +94,8 @@
   }
 
   const v = $('film');
+  const au = $('master-audio');
+  v.muted = !!au;
   const DEBUG = Q.get('debug') === '1';
   if (DEBUG) stage.classList.add('debug');
   let anchorV = 0, anchorNow = 0, lastV = -1, ended = false;
@@ -104,18 +106,42 @@
     if (ct !== lastV) { lastV = ct; anchorV = ct; anchorNow = n; }
     return T0 + Math.min(anchorV + (n - anchorNow) / 1000, ct + 1 / FPS);
   }
-  function loop() { render(clamp(now(), T0, T1)); requestAnimationFrame(loop); }
+  function syncAudio(t) {
+    if (!au) return;
+    if (Math.abs((au.currentTime || 0) - t) > 0.15) au.currentTime = clamp(t, 0, T1);
+  }
+  function loop() {
+    const t = clamp(now(), T0, T1);
+    render(t);
+    if (au && !v.paused && !v.seeking && !ended) syncAudio(t - T0);
+    if (!au && window.AI_SFX) window.AI_SFX.tick(t, !v.paused && !v.seeking && !ended);
+    requestAnimationFrame(loop);
+  }
   function play(from) {
     ended = false; $('end').hidden = true; $('cover').hidden = true;
-    v.currentTime = Math.max(0, from - T0);
+    const pos = Math.max(0, from - T0);
+    if (!au && window.AI_SFX) { window.AI_SFX.unlock(); window.AI_SFX.reset(pos); }
+    v.currentTime = pos;
+    if (au) { au.currentTime = pos; au.play().catch((e) => console.warn(e)); }
     v.play().catch((e) => console.warn(e));
   }
-  v.addEventListener('ended', () => { ended = true; render(T1); $('end').hidden = false; });
+  v.addEventListener('ended', () => { ended = true; if (au) au.pause(); render(T1); $('end').hidden = false; });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Space') { e.preventDefault(); if (ended) return play(T0); v.paused ? v.play() : v.pause(); }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!au && window.AI_SFX) window.AI_SFX.unlock();
+      if (ended) return play(T0);
+      if (v.paused) {
+        if (au) { au.currentTime = v.currentTime; au.play().catch(() => {}); }
+        v.play();
+      } else {
+        v.pause();
+        if (au) au.pause();
+      }
+    }
   });
   window.__t = () => now();
-  window.__seek = (t) => { v.currentTime = clamp(t, T0, T1) - T0; };
+  window.__seek = (t) => { const s = clamp(t, T0, T1); v.currentTime = s - T0; if (au) au.currentTime = s - T0; if (!au && window.AI_SFX) window.AI_SFX.reset(s); render(s); };
   window.__cues = C;
 
   fit();
@@ -124,7 +150,8 @@
   Promise.all([
     fetch('../film/copy.json').then((r) => r.json()).then((j) => j.entries.forEach((e) => (TXT[e.id] = e.text))),
     document.fonts ? document.fonts.load('40px "XL Serif"').then(() => document.fonts.load('20px "XL Sans"')) : null,
-    Promise.race([canPlay, new Promise((r) => setTimeout(r, 4000))])
+    Promise.race([canPlay, new Promise((r) => setTimeout(r, 4000))]),
+    window.SEG7_3D ? window.SEG7_3D.build() : null
   ]).then(() => {
     $('t-open').textContent = TXT['s1-open'];
     $('t-lat').textContent = TXT['s1-lat'];
