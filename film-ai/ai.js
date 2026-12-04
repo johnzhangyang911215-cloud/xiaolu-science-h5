@@ -3,7 +3,16 @@
 (function () {
   'use strict';
   const C = window.FILM.cues, FPS = window.FILM.fps;
-  const T0 = 0, T1 = C.end;
+  // 成片在两处无旁白段落各插入整小节停留：成分段 ×2 慢放，皮肤段 ×4 慢放；cue 仍以故事时间计
+  const WARP = [[0, 0], [36.2, 36.2], [44.7333, 40.4667], [74.5, 70.2333], [83.0333, 72.3667], [1e4, 1e4 - 10.6667]];
+  const storyT = (vt) => {
+    for (let i = 1; i < WARP.length; i++) if (vt <= WARP[i][0]) {
+      const [a, sa] = WARP[i - 1], [b, sb] = WARP[i];
+      return sa + (sb - sa) * (vt - a) / (b - a);
+    }
+    return vt;
+  };
+  const T0 = 0, T1 = C.end + 10.6667;
   const Q = new URLSearchParams(location.search);
   const W = 1920, H = 1080;
   // 定位点跟随画面中鹿场围栏（1920×1080 坐标，按成片逐帧量取）
@@ -39,7 +48,8 @@
     if (tf != null) el.style.transform = tf;
   }
 
-  function render(t) {
+  function render(vt) {
+    const t = storyT(vt);
     // 开场句：随第一拍由虚到实，字距收拢
     {
       const el = $('t-open'), a = win(t, C.open + 0.35, 3.6, 1.1, 0.6);
@@ -86,10 +96,11 @@
     SEG7.render(t);
     SEG8.render(t);
     SEG9.render(t);
-    $('bar-fill').style.width = (lin(t, T0, T1) * 100).toFixed(2) + '%';
+    SEGX.render(vt);
+    $('bar-fill').style.width = (lin(vt, T0, T1) * 100).toFixed(2) + '%';
     if (DEBUG) {
       let near = ''; for (const n in C) if (Math.abs(C[n] - t) < 0.25) near = n;
-      $('hud').textContent = `t ${t.toFixed(3)}  f ${Math.floor(t * FPS + 1e-6)}  ${near}`;
+      $('hud').textContent = `v ${vt.toFixed(3)}  f ${Math.floor(vt * FPS + 1e-6)}  story ${t.toFixed(3)}  ${near}`;
     }
   }
 
@@ -126,6 +137,7 @@
   window.__t = () => now();
   window.__seek = (t) => { const s = clamp(t, T0, T1); v.currentTime = s - T0; render(s); };
   window.__cues = C;
+  window.__story = storyT;
 
   fit();
   const startAt = Q.has('t') ? clamp(parseFloat(Q.get('t')), T0, T1) : T0;
@@ -146,6 +158,7 @@
     SEG7.build(TXT);
     SEG8.build(TXT);
     SEG9.build(TXT);
+    SEGX.build();
     v.currentTime = startAt - T0;
     render(startAt);
     window.__ready = true;
