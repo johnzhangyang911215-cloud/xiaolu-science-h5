@@ -15,7 +15,7 @@ window.SEG9 = (function () {
   const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; parent.appendChild(e); return e; };
   const decode = (img) => (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
 
-  let root, mark, glints, rule, line, ready = false;
+  let root, mark, glints, rule, line, nameEl, ready = false;
 
   function build(TXT) {
     root = document.getElementById('fin'); root.textContent = '';
@@ -26,6 +26,8 @@ window.SEG9 = (function () {
     el('i', 'f-bar', mark);
     const lg = el('span', 'f-logo', mark); lg.setAttribute('role', 'img'); lg.setAttribute('aria-label', '华大小鹿 YOUTH MESSAGER');
     glints = [el('i', 'f-glint', bgi), el('i', 'f-glint', lg)];
+    nameEl = el('div', 'f-name', root);
+    (TXT['s8-name'] || '韶初泌语 小鹿精华\n鹿茸凝时抗皱冻干精华液').split('\n').forEach((l, i) => el(i ? 'span' : 'b', '', nameEl, l));
     const pre = (src) => { const i = new Image(); i.src = src; return decode(i); };
     return Promise.all([pre('../film/assets/brand/logo-h.svg'), pre('../film/assets/brand/bgi-blue.svg')]).then(() => { ready = true; });
   }
@@ -46,6 +48,9 @@ window.SEG9 = (function () {
     rule.style.transform = 'scaleX(' + eOut(r).toFixed(3) + ')';
 
     mark.style.opacity = pre ? '0' : '1';
+    const na = pre ? 0 : smooth(CUT + 0.35, CUT + 1.15, t);
+    nameEl.style.opacity = na.toFixed(3);
+    nameEl.style.transform = `translateY(${((1 - eOut(na)) * 10).toFixed(1)}px)`;
     const g = smooth(GLINT_A, GLINT_B, t);
     glints.forEach((e) => { e.style.backgroundPosition = (115 - 130 * g).toFixed(1) + '% 0'; e.style.opacity = (g > 0 && g < 1 ? 1 : 0); });
   }
