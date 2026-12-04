@@ -11,6 +11,7 @@
 <div id="viewport">
   <div id="stage">
     <video id="film" src="film.mp4" poster="poster.jpg" playsinline webkit-playsinline preload="auto"></video>
+    <div id="s7-3d"></div>
     <div id="veil"></div>
     <div id="glow"></div>
     <div id="scrim"></div>
@@ -53,7 +54,7 @@
     <div id="bar"><i id="bar-fill"></i></div>
     <div id="cover">
       <button id="start" type="button" disabled>载入中…</button>
-      <p class="hint">AI 宣传片 · 制作中 · 地球 → 双阳 → 鹿茸 → 蜡片 → 研 → 冻 → 释 → 效 → 尾 · 全片 91.5 s · 含原配乐</p>
+      <p class="hint">AI 宣传片 · 地球 → 双阳 → 鹿茸 → 蜡片 → 研 → 冻 → 释 → 效 → 尾 · 全片 91.5 s · 定制配乐与旁白</p>
     </div>
     <div id="end" hidden>
       <p class="end-t">全片完</p>
@@ -66,11 +67,14 @@
     </div>
   </div>
 </div>
+<script src="../film/assets/vendor/three.min.js"></script>
 <script src="../film/assets/js/cues.js"></script>
+<script src="../film/assets/js/ampoule-shape.js"></script>
 <script src="track.js"></script>
 <script src="seg2.js"></script>
 <script src="seg4.js"></script>
 <script src="seg6.js"></script>
+<script src="seg7-3d.js"></script>
 <script src="seg7.js"></script>
 <script src="seg8.js"></script>
 <script src="seg9.js"></script>

@@ -39,9 +39,9 @@ window.SEG2 = (function () {
         const ln = el('path', { fill: 'none', stroke: GOLD, 'stroke-width': 1.6, opacity: 0.85 }, c);
         const ring = el('circle', { r: 10, fill: 'none', stroke: LIGHT, 'stroke-width': 2 }, c);
         const dot = el('circle', { r: 6, fill: '#fff6e6', stroke: GOLD, 'stroke-width': 2 }, c);
-        const nm = el('text', { 'font-family': '"XL Serif",serif', 'font-size': wax ? 54 : 44, 'letter-spacing': 8, fill: wax ? '#8a5a22' : INK, class: 'ht' }, c);
+        const nm = el('text', { 'font-family': '"XL Serif",serif', 'font-size': wax ? 54 : 44, 'letter-spacing': 8, fill: wax ? '#8a5a22' : '#2a2017', class: 'ht' }, c);
         nm.textContent = txt[id];
-        const ds = el('text', { 'font-family': '"XL Sans",sans-serif', 'font-size': 24, 'letter-spacing': 2, fill: '#5e4a38', class: 'ht' }, c);
+        const ds = el('text', { 'font-family': '"XL Sans",sans-serif', 'font-size': 24, 'letter-spacing': 2, fill: '#453527', class: 'ht' }, c);
         ds.textContent = txt[id + '-d'];
         return { cue, key, c, ln, ring, dot, nm, ds, wax };
       });
@@ -57,7 +57,7 @@ window.SEG2 = (function () {
   }
 
   // 茸尖高亮落在 layerPowder 后半小节；CUT 为成片中白闪切到切片的时刻
-  const WH = 23.45, CUT = 27.4, LAYER = { bone: 21.34, blood: 21.87, powder: 22.4 };
+  const WH = 23.45, CUT = 27.4, LAYER = { bone: 21.2, blood: 21.82, powder: 22.42 };
 
   let idle = false;
   function render(t) {
@@ -93,9 +93,9 @@ window.SEG2 = (function () {
       const c0 = o.wax ? (t < C.wax ? WH : C.wax) : LAYER[o.key];
       let a = o.wax
         ? (t < C.wax ? Math.min(lin(t, WH, WH + 0.4), 1 - lin(t, CUT - 0.2, CUT)) : Math.min(lin(t, C.wax, C.wax + 0.4), 1 - lin(t, OUT - 0.45, OUT)))
-        : Math.min(lin(t, c0, c0 + 0.4), 1 - lin(t, WH - 0.3, WH));
+        : Math.min(lin(t, c0, c0 + 0.32), 1 - lin(t, WH - 0.12, WH + 0.18));
       const nx = N.cells[i + 1];
-      if (nx && t > (nx.wax ? WH : LAYER[nx.key])) a *= 0.4;
+      if (nx && t > (nx.wax ? WH : LAYER[nx.key])) a *= 0.62;
       show(o.c, a);
       if (a <= 0) return;
       let [x, y] = kf(A[o.key], t);

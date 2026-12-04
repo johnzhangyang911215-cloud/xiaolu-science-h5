@@ -104,18 +104,27 @@
     if (ct !== lastV) { lastV = ct; anchorV = ct; anchorNow = n; }
     return T0 + Math.min(anchorV + (n - anchorNow) / 1000, ct + 1 / FPS);
   }
-  function loop() { render(clamp(now(), T0, T1)); requestAnimationFrame(loop); }
+  function loop() {
+    const t = clamp(now(), T0, T1);
+    render(t);
+    requestAnimationFrame(loop);
+  }
   function play(from) {
     ended = false; $('end').hidden = true; $('cover').hidden = true;
-    v.currentTime = Math.max(0, from - T0);
+    const pos = Math.max(0, from - T0);
+    v.currentTime = pos;
     v.play().catch((e) => console.warn(e));
   }
   v.addEventListener('ended', () => { ended = true; render(T1); $('end').hidden = false; });
   addEventListener('keydown', (e) => {
-    if (e.code === 'Space') { e.preventDefault(); if (ended) return play(T0); v.paused ? v.play() : v.pause(); }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (ended) return play(T0);
+      if (v.paused) v.play(); else v.pause();
+    }
   });
   window.__t = () => now();
-  window.__seek = (t) => { v.currentTime = clamp(t, T0, T1) - T0; };
+  window.__seek = (t) => { const s = clamp(t, T0, T1); v.currentTime = s - T0; render(s); };
   window.__cues = C;
 
   fit();
@@ -124,7 +133,8 @@
   Promise.all([
     fetch('../film/copy.json').then((r) => r.json()).then((j) => j.entries.forEach((e) => (TXT[e.id] = e.text))),
     document.fonts ? document.fonts.load('40px "XL Serif"').then(() => document.fonts.load('20px "XL Sans"')) : null,
-    Promise.race([canPlay, new Promise((r) => setTimeout(r, 4000))])
+    Promise.race([canPlay, new Promise((r) => setTimeout(r, 4000))]),
+    window.SEG7_3D ? window.SEG7_3D.build() : null
   ]).then(() => {
     $('t-open').textContent = TXT['s1-open'];
     $('t-lat').textContent = TXT['s1-lat'];

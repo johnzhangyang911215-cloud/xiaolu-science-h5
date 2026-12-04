@@ -8,11 +8,15 @@ html,body{margin:0;height:100%;background:#efebe3;overflow:hidden;-webkit-tap-hi
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:#f5f2ec;
   font-family:"XL Sans","PingFang SC","Microsoft YaHei",sans-serif;color:#3d3127}
 #film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#f5f2ec}
+#s7-3d{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}
+#s7-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#s7-3d .s7-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#s7-3d .s7-arrow path{fill:none;stroke:#a8773a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(255,248,236,.9))}
 #glow{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
   background:radial-gradient(ellipse 70% 60% at var(--gx,50%) var(--gy,40%),rgba(255,226,170,.9),rgba(255,226,170,0) 70%)}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #lines>path,#lines>circle,#lines>#pin{opacity:0}
-#lines .ht{paint-order:stroke;stroke:rgba(255,250,240,.75);stroke-width:4px;stroke-linejoin:round}
+#lines .ht{paint-order:stroke;stroke:rgba(255,251,244,.94);stroke-width:6px;stroke-linejoin:round}
 #text{position:absolute;inset:0;pointer-events:none}
 #text>*{position:absolute;opacity:0;visibility:hidden;will-change:opacity,transform,filter}
 .open{left:0;right:0;top:470px;text-align:center;font-family:"XL Serif",serif;font-size:64px;letter-spacing:.32em;color:#4a3a2b;
@@ -40,8 +44,9 @@ button:disabled{opacity:.5;cursor:default}
   background:linear-gradient(90deg,rgba(250,247,241,.84) 0,rgba(250,247,241,.58) 38%,rgba(250,247,241,0) 62%)}
 .title{left:250px;top:300px;font-family:"XL Serif",serif;font-size:132px;line-height:1;letter-spacing:.3em;color:#43362b;
   text-shadow:0 0 40px rgba(255,253,248,.85)}
-.sub{left:0;right:0;bottom:118px;text-align:center;font-family:"XL Serif",serif;font-size:46px;letter-spacing:.12em;color:#3b3026;
-  text-shadow:0 0 22px rgba(255,252,246,.95),0 0 4px rgba(255,252,246,.9)}
+.sub{left:0;right:0;bottom:112px;text-align:center;font-family:"XL Serif",serif;font-size:46px;letter-spacing:.12em;color:#2a2017;padding:12px 0;
+  background:linear-gradient(90deg,rgba(250,246,238,0) 18%,rgba(250,246,238,.62) 44%,rgba(250,246,238,.62) 56%,rgba(250,246,238,0) 82%);
+  text-shadow:0 1px 16px rgba(255,252,246,.98),0 0 4px rgba(255,252,246,.95)}
 .two{left:200px;right:auto;top:170px;text-align:left;font-family:"XL Serif",serif;font-size:72px;letter-spacing:.14em;color:#3b2f25;
   text-shadow:0 0 36px rgba(255,252,246,.95)}
 .two b{font-weight:400;color:#a8773a;font-size:1.5em;letter-spacing:.04em}
@@ -55,7 +60,9 @@ button:disabled{opacity:.5;cursor:default}
 #data .meter{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,rgba(184,137,74,.25),#b8894a)}
 
 #data .row>*{white-space:nowrap}
-#t-sub4{left:1380px;right:auto;top:236px;bottom:auto;text-align:left;font-size:36px;line-height:1.7;white-space:pre-line}
+#t-sub4{left:1316px;max-width:none;right:auto;top:224px;bottom:auto;text-align:left;font-size:36px;line-height:1.7;white-space:pre;color:#2b2118;
+  padding:14px 26px 14px 18px;border-radius:8px;
+  background:linear-gradient(90deg,rgba(252,248,240,.82),rgba(252,248,240,.52) 82%,rgba(252,248,240,0))}
 .temp{left:200px;top:250px;font-family:"XL Serif",serif;font-size:120px;line-height:1;color:#a8773a;font-variant-numeric:tabular-nums;
   text-shadow:0 0 36px rgba(255,252,246,.95)}
 .lock{left:190px;top:420px;font-family:"XL Serif",serif;font-size:54px;line-height:1.7;letter-spacing:.14em;color:#3b2f25;white-space:pre-line;
@@ -97,6 +104,9 @@ button:disabled{opacity:.5;cursor:default}
 #fin .f-logo .f-glint{--m:url(../film/assets/brand/logo-h.svg)}
 #fin .f-rule{position:absolute;left:930px;top:606px;width:60px;height:1px;background:#b8894a;opacity:0;transform:scaleX(0)}
 #fin .f-line{position:absolute;left:0;right:0;top:500px;text-align:center;font:400 46px/1 "XL Serif",serif;letter-spacing:.42em;text-indent:.42em;color:#4a3523;opacity:0}
+#fin .f-name{position:absolute;left:0;right:0;top:656px;text-align:center;opacity:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+#fin .f-name b{font:400 28px/1.2 "XL Serif",serif;letter-spacing:.26em;text-indent:.26em;color:#5a4636}
+#fin .f-name span{font:400 20px/1.2 "XL Sans",sans-serif;letter-spacing:.18em;text-indent:.18em;color:#857363}
 /* 全片结束：保留尾卡双标，操作按钮收在底部 */
 #end{justify-content:flex-end;padding-bottom:64px;gap:22px;background:linear-gradient(rgba(250,246,238,0) 62%,rgba(250,246,238,.88))}
 #end .end-t{font-size:30px;color:#7a6a58}

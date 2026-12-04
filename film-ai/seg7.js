@@ -7,7 +7,7 @@ window.SEG7 = (function () {
   const $ = (id) => document.getElementById(id);
   const show = (e, a) => { e.style.opacity = a.toFixed(3); e.style.visibility = a > 0.001 ? 'visible' : 'hidden'; };
 
-  const T_IN = [58.45, 59.85, 63.95, 65.45];
+  const T_IN = [57.9, 60.1, 63.55, 65.67];
   const END = C.s5 - 0.35;
   // 步骤文案取自官方教程「一撕、一按、一摇、一掰」
   const STEP = {
@@ -42,7 +42,8 @@ window.SEG7 = (function () {
     show(head, Math.min(lin(t, 57.9, 58.6), out));
     head.style.filter = `blur(${(1 - eOut(lin(t, 57.9, 58.5))) * 8}px)`;
     head.style.transform = `translateY(${(1 - eOut(lin(t, 57.9, 58.8))) * 12}px)`;
-    if (t >= C.s7) $('veil').style.opacity = (0.9 * Math.min(lin(t, C.s7 + 0.1, C.s7 + 0.8), out)).toFixed(3);
+    if (t >= C.s7) $('veil').style.opacity = (window.SEG7_3D && window.SEG7_3D.ready() ? 0 : 0.9 * Math.min(lin(t, C.s7 + 0.1, C.s7 + 0.8), out)).toFixed(3);
+    if (window.SEG7_3D) window.SEG7_3D.render(t);
     rows.forEach((R, i) => {
       const k = eOut(lin(t, R.tin, R.tin + 0.5));
       const a = Math.min(k, out);
