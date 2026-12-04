@@ -64,7 +64,7 @@ window.SEG4 = (function () {
     LEAVES.forEach(([id, y], i) => {
       const deer = id === 's4-t4';
       const t = el('text', { x: LEAF_X + 14, y: y + 11, class: 'ht', 'font-family': '"XL Serif",serif',
-        'font-size': deer ? 34 : 30, 'letter-spacing': 3, fill: deer ? GOLD : SOFT }, svg, TXT[id]);
+        'font-size': deer ? 36 : 32, 'letter-spacing': 3, fill: deer ? GOLD : SOFT }, svg, TXT[id]);
       tree.push({ t, t0: J + 0.2 + (Math.min(i, 4) + 1) * step + 0.35, deer });
     });
     cap = $('t-sub4'); cap.textContent = TXT['s4-j-cap'].replace('，', '\n');
@@ -101,6 +101,10 @@ window.SEG4 = (function () {
       g.style.setProperty('--gx', (LEAF_X / 1920 * 100) + '%'); g.style.setProperty('--gy', (LEAVES[3][1] / 1080 * 100) + '%');
       g.style.opacity = (0.26 * Math.sin(Math.PI * gk)).toFixed(3);
     }
+    // 期刊封面一道晨光扫过（screen 叠加，不改底片）
+    const sw = $('sweep'), sk = lin(t, J + 0.3, J + 2.1);
+    sw.style.opacity = (sk > 0 && sk < 1 ? Math.sin(Math.PI * sk) : 0).toFixed(3);
+    sw.style.backgroundPosition = `${mix(100, 0, eOut(sk)).toFixed(2)}% 0`;
     const ca = win(t, CAP_IN, END, 0.6, 0.5);
     show(cap, ca);
     cap.style.transform = `translateY(${(1 - eOut(lin(t, CAP_IN, CAP_IN + 0.8))) * 12}px)`;

@@ -61,20 +61,16 @@ window.SEG7_3D = (function () {
 
   // 暖象牙/香槟光影背景 shader（衔接 AI 宣传片暖白美学）
   const quadVS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+  // 背景直接采样底层影片（AI 生成的早春虚焦背景板），保证三维安瓶与实拍光影同源
   const bgFS = `
-    uniform float uLift, uSeed; varying vec2 vUv;
+    uniform sampler2D uTex; uniform float uLift, uSeed; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
     void main(){
-      vec3 centerCol = vec3(0.985, 0.974, 0.952);
-      vec3 edgeCol   = vec3(0.878, 0.844, 0.790);
-      vec3 glowCol   = vec3(1.000, 0.968, 0.905);
+      vec3 c = texture2D(uTex, vUv).rgb;
       vec2 p = (vUv - vec2(0.64, 0.50)) * vec2(1.55, 1.0);
       float spot = exp(-dot(p, p) * 1.35);
-      vec2 pL = (vUv - vec2(0.18, 0.50)) * vec2(1.2, 1.0);
-      float leftSoft = exp(-dot(pL, pL) * 0.9);
-      vec3 c = mix(edgeCol, centerCol, 0.35 + 0.55 * spot + 0.18 * leftSoft);
-      c = mix(c, glowCol, 0.18 * spot * (0.7 + 0.3 * uLift));
-      c += (h(gl_FragCoord.xy) - 0.5) * 0.007;
+      c = mix(c, vec3(1.0, 0.968, 0.905), 0.10 * spot * (0.6 + 0.4 * uLift));
+      c += (h(gl_FragCoord.xy) - 0.5) * 0.006;
       gl_FragColor = vec4(c, 1.0);
     }`;
   const flashFS = `
@@ -87,7 +83,7 @@ window.SEG7_3D = (function () {
     }`;
 
   let isReady = false;
-  let host, renderer, scene, cam, bgScene, bgMat, ovScene, ovCam, flashMat;
+  let host, renderer, scene, cam, bgScene, bgMat, vidTex, ovScene, ovCam, flashMat;
   let arrowSvg, arrowG, ampG, off, model, base, head, headPivot, ringG, ringHalves, ringSlit;
   let body, cake, sealL, sealR, liqCapMat, liqMat, cloudMats = [], grains;
   let drop, dropMat, sDrop, satMat, bead, beadMat, thread, threadMat;
@@ -114,8 +110,14 @@ window.SEG7_3D = (function () {
       renderer.autoClear = false;
       renderer.localClippingEnabled = true;
 
+      const vc = document.createElement('canvas'); vc.width = W; vc.height = H;
+      vidTex = new THREE.CanvasTexture(vc);
+      vidTex.userData.src = document.getElementById('film');
+      vidTex.colorSpace = THREE.NoColorSpace;
+      vidTex.minFilter = vidTex.magFilter = THREE.LinearFilter;
+      vidTex.generateMipmaps = false;
       bgMat = new THREE.ShaderMaterial({
-        uniforms: { uLift: { value: 0 }, uSeed: { value: 0 } },
+        uniforms: { uTex: { value: vidTex }, uLift: { value: 0 }, uSeed: { value: 0 } },
         vertexShader: quadVS, fragmentShader: bgFS, depthTest: false, depthWrite: false
       });
       bgScene = new THREE.Scene();
@@ -563,6 +565,8 @@ window.SEG7_3D = (function () {
     flashMat.uniforms.uA.value = 0.38 * fl;
     flashMat.uniforms.uR.value = 0.075;
 
+    const vEl = vidTex.userData.src;
+    if (vEl && vEl.readyState >= 2) { vidTex.image.getContext('2d').drawImage(vEl, 0, 0, W, H); vidTex.needsUpdate = true; }
     renderer.clear();
     renderer.render(bgScene, cam);
     renderer.render(scene, cam);
