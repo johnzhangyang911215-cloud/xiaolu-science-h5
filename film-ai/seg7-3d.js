@@ -205,11 +205,15 @@ window.SEG7_3D = (function () {
       const cap = (m) => { m.clippingPlanes = [P3]; m.side = THREE.DoubleSide; return m; };
 
       const sleeve = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.3, 2.3, GAP + 1.2, 48, 1, true),
+        new THREE.CylinderGeometry(4.75, 4.75, GAP + 1.2, 64, 1, true),
         cut(new THREE.MeshStandardMaterial({ color: 0xf2f1ee, roughness: 0.38, metalness: 0, side: THREE.DoubleSide }))
       );
       sleeve.position.y = 7.6 - (GAP + 1.2) / 2;
       body.add(sleeve);
+      // 中间连接段与上方瓶身同为磨砂材质（官方实物）
+      const shellM = find(/reservoir_shell/i), cartM = find(/lower_cartridge/i);
+      if (shellM && cartM) cartM.material = shellM.material.clone();
+      if (shellM) { sleeve.material = shellM.material.clone(); sleeve.material.side = THREE.DoubleSide; }
 
       // 安全拉环
       ringG = new THREE.Group(); body.add(ringG);
@@ -478,6 +482,7 @@ window.SEG7_3D = (function () {
 
     const seal = smooth(PRESS_B - 0.05, PRESS_B + 0.5, tc);
     sealL.rotation.z = -seal * 1.25; sealR.rotation.z = seal * 1.25;
+    sealL.visible = sealR.visible = inSec;
 
     const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), SV = V(1, 1, 1), PV = V(0, 0, 0);
     const SURF = 14.75, G = 9;
