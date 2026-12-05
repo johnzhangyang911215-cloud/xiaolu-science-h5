@@ -213,8 +213,8 @@ window.SEG7_3D = (function () {
 
       // 安全拉环
       ringG = new THREE.Group(); body.add(ringG);
-      const ringMat = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.48, metalness: 0, emissive: 0xffffff, emissiveIntensity: 0.06 });
-      const R_IN = 2.35, R_OUT = 5.95, NOTCH_W = 0.55, NOTCH_D = 1.0, SLIT = 0.06;
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+      const R_IN = 5.62, R_OUT = 5.9, NOTCH_W = 0.45, NOTCH_D = 0.14, SLIT = 0.06;
       const rOut = (phi) => {
         const d = Math.atan2(Math.sin(phi - TAB_A), Math.cos(phi - TAB_A));
         const k = Math.abs(d) < NOTCH_W ? 0.5 + 0.5 * Math.cos(Math.PI * d / NOTCH_W) : 0;
@@ -229,7 +229,7 @@ window.SEG7_3D = (function () {
       };
       const HINGE = TAB_A + Math.PI, hx = 5.27 * Math.cos(HINGE), hz = 5.27 * Math.sin(HINGE);
       ringHalves = [[TAB_A + SLIT, HINGE - 0.01], [HINGE + 0.01, TAB_A + 2 * Math.PI - SLIT]].map(([p0, p1], i) => {
-        const g = new THREE.ExtrudeGeometry(halfShape(p0, p1), { depth: GAP - 0.24, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 8 });
+        const g = new THREE.ExtrudeGeometry(halfShape(p0, p1), { depth: GAP - 0.24, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.06, bevelSegments: 1, curveSegments: 8 });
         const m = new THREE.Mesh(g, ringMat);
         m.rotation.x = -Math.PI / 2;
         m.position.set(-hx, 7.6 - GAP + 0.12, -hz);
