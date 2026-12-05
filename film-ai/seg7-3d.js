@@ -212,8 +212,8 @@ window.SEG7_3D = (function () {
       body.add(sleeve);
       // 中间连接段与上方瓶身同为磨砂材质（官方实物）
       const shellM = find(/reservoir_shell/i), cartM = find(/lower_cartridge/i);
-      if (shellM && cartM) cartM.material = shellM.material.clone();
-      if (shellM) { sleeve.material = shellM.material.clone(); sleeve.material.side = THREE.DoubleSide; }
+      if (shellM && cartM) { cartM.material = shellM.material.clone(); cut(cartM.material); }
+      if (shellM) { sleeve.material = cut(shellM.material.clone()); sleeve.material.side = THREE.DoubleSide; }
 
       // 安全拉环
       ringG = new THREE.Group(); body.add(ringG);
@@ -454,7 +454,7 @@ window.SEG7_3D = (function () {
     const ck = tc >= CUT_IN - 0.15 && tc < SEC_CLOSE
       ? inOut((tc - (CUT_IN - 0.15)) / 0.5) * (1 - inOut((tc - SEC_OUT) / (SEC_CLOSE - SEC_OUT)))
       : 0;
-    const R_CUT = 5.6 * MM, sx = lerp(-R_CUT, R_CUT, ck);
+    const R_CUT = 5.6 * MM, sx = ck > 0.001 ? lerp(-R_CUT, R_CUT, ck) : -1e3;
     P1.set(V(0, 0, -1), 0).applyMatrix4(ampG.matrixWorld);
     P2.set(V(1, 0, 0), -sx).applyMatrix4(ampG.matrixWorld);
     P3.set(V(-1, 0, 0), sx).applyMatrix4(ampG.matrixWorld);
