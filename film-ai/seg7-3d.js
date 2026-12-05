@@ -14,7 +14,7 @@ window.SEG7_3D = (function () {
   K.shake3 = K.shake2;
   K.powderHit = K.pressBottom + 1.45;
   const T0 = K.s7, END = K.s5;
-  const A_SCALE = 1.25, MM = 0.001 * A_SCALE, CYMM = 31.8, GAP = 2.6;
+  const A_SCALE = 1.25, MM = 0.001 * A_SCALE, CYMM = 31.8, GAP = 3.6;
   const PRESS_A = K.pressContact, PRESS_B = K.pressBottom;
   const CUT_IN = PRESS_B + 0.25;
   const SEC_OUT = K.shake2 + 0.45, SEC_CLOSE = SEC_OUT + 0.35;
@@ -54,10 +54,11 @@ window.SEG7_3D = (function () {
     const X = Y.clone().cross(Z);
     return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
   }
-  const Q_DIAG = orient(V(-0.86, -0.5, 0.12), V(0.1, 0.2, 1));
+  // 按官方教程：安瓶竖直、银色尾盖朝下，略带透视倾角
+  const Q_DIAG = orient(V(-0.12, 1, 0.1), V(0.22, 0, 1));
   const Q_STAND = orient(V(0, 1, 0), V(0, 0, 1));
   const Q_POUR = orient(V(0.35, -1, 0.1), V(0, 0, 1));
-  const PRESS_DIR = V(0.04, 0.045, 0.12).normalize(), PRESS_D = 0.085 * 1.08;
+  const PRESS_DIR = V(0.05, -0.012, 0.12).normalize(), PRESS_D = 0.085 * 1.08;
 
   // 暖象牙/香槟光影背景 shader（衔接 AI 宣传片暖白美学）
   const quadVS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -69,7 +70,9 @@ window.SEG7_3D = (function () {
       vec3 c = texture2D(uTex, vUv).rgb;
       vec2 p = (vUv - vec2(0.64, 0.50)) * vec2(1.55, 1.0);
       float spot = exp(-dot(p, p) * 1.35);
-      c = mix(c, vec3(1.0, 0.968, 0.905), 0.10 * spot * (0.6 + 0.4 * uLift));
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      c = mix(c, vec3(l), 0.45 * uLift);
+      c = mix(c, vec3(0.985, 0.972, 0.948), (0.55 + 0.2 * spot) * uLift);
       c += (h(gl_FragCoord.xy) - 0.5) * 0.006;
       gl_FragColor = vec4(c, 1.0);
     }`;
@@ -202,16 +205,16 @@ window.SEG7_3D = (function () {
       const cap = (m) => { m.clippingPlanes = [P3]; m.side = THREE.DoubleSide; return m; };
 
       const sleeve = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.75, 4.75, GAP + 1.2, 64, 1, true),
-        cut(new THREE.MeshStandardMaterial({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.6, side: THREE.DoubleSide }))
+        new THREE.CylinderGeometry(2.3, 2.3, GAP + 1.2, 48, 1, true),
+        cut(new THREE.MeshStandardMaterial({ color: 0xf2f1ee, roughness: 0.38, metalness: 0, side: THREE.DoubleSide }))
       );
       sleeve.position.y = 7.6 - (GAP + 1.2) / 2;
       body.add(sleeve);
 
       // 安全拉环
       ringG = new THREE.Group(); body.add(ringG);
-      const ringMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.42, metalness: 0.05 });
-      const R_IN = 4.78, R_OUT = 5.92, NOTCH_W = 0.55, NOTCH_D = 1.0, SLIT = 0.06;
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.48, metalness: 0, emissive: 0xffffff, emissiveIntensity: 0.06 });
+      const R_IN = 2.35, R_OUT = 5.95, NOTCH_W = 0.55, NOTCH_D = 1.0, SLIT = 0.06;
       const rOut = (phi) => {
         const d = Math.atan2(Math.sin(phi - TAB_A), Math.cos(phi - TAB_A));
         const k = Math.abs(d) < NOTCH_W ? 0.5 + 0.5 * Math.cos(Math.PI * d / NOTCH_W) : 0;
@@ -234,7 +237,7 @@ window.SEG7_3D = (function () {
         piv.userData.dir = i ? -1 : 1;
         return piv;
       });
-      ringSlit = new THREE.Mesh(new THREE.BoxGeometry(0.9, GAP - 0.1, 0.16), new THREE.MeshBasicMaterial({ color: 0x6a5a4a }));
+      ringSlit = new THREE.Mesh(new THREE.BoxGeometry(0.9, GAP - 0.1, 0.16), new THREE.MeshBasicMaterial({ color: 0xb9b4aa }));
       ringSlit.position.set(5.2 * Math.cos(TAB_A), 7.6 - GAP / 2, 5.2 * Math.sin(TAB_A));
       ringSlit.rotation.y = -TAB_A;
       ringG.add(ringSlit);
@@ -388,8 +391,8 @@ window.SEG7_3D = (function () {
   function camAt(t) {
     if (t < CUT_IN) {
       const k0 = inOut((t - T0) / 1.3);
-      const wT = ampW(0, 14, 0), wP = wT.clone().add(V(0.03, 0.08, 0.24));
-      const sT = ampW(0, 30, 0), sP = sT.clone().add(V(0, 0.02, 0.2));
+      const wT = ampW(0, 16, 0), wP = wT.clone().add(V(0.03, 0.05, 0.24));
+      const sT = ampW(0, 27, 0), sP = sT.clone().add(V(0.01, 0.015, 0.3));
       let tgt = lerpV(sT, wT, k0), pos = lerpV(sP, wP, k0);
       const kr = inOut((t - (T0 + 0.45)) / 1.1), rT = ampW(0, 6.4, 0), rP = rT.clone().add(V(0.012, 0.055, 0.115));
       tgt = lerpV(tgt, rT, kr); pos = lerpV(pos, rP, kr);
@@ -403,8 +406,8 @@ window.SEG7_3D = (function () {
     if (t < SNAP_SHOT) {
       const k = inOut((t - (CUT_IN + 0.15)) / (K.powderHit - 0.2 - CUT_IN));
       const k2 = inOut((t - K.powderHit) / 1.6);
-      const tgt = ampW(0, lerp(1.0, 11, k) + 5 * k2, 0);
-      return { pos: tgt.clone().add(PRESS_DIR.clone().multiplyScalar(PRESS_D * lerp(1, 1.45, k) * lerp(1, 1.15, k2))), tgt };
+      const tgt = ampW(0, lerp(1.0, 11, k) + 13 * k2, 0);
+      return { pos: tgt.clone().add(PRESS_DIR.clone().multiplyScalar(PRESS_D * lerp(1, 1.45, k) * lerp(1, 1.75, k2))), tgt };
     }
     if (t < DROP_SHOT) {
       const tgt = ampW(0, 38, 0);
@@ -431,17 +434,17 @@ window.SEG7_3D = (function () {
     const pd = pressDepth(tc);
     base.position.y = -GAP + GAP * pd;
 
-    const rk = sat((tc - K.ringOff) / 0.9);
+    // 一撕：整圈白色保护环从凹口撑开，整体从细杆上拉下并离场（银色尾盖保留，下一步再推）
+    const rk = sat((tc - (K.ringOff - 0.15)) / 1.25);
     ringG.visible = rk < 1;
     ringG.position.set(0, 0, 0); ringG.rotation.set(0, 0, 0); ringG.scale.setScalar(1);
-    const open = smooth(K.ringOff - 1.0, K.ringOff - 0.1, tc) * 0.6 + smooth(K.ringOff - 0.1, K.ringOff + 0.4, tc) * 0.75;
+    const open = smooth(K.ringOff - 0.9, K.ringOff - 0.15, tc) * 0.55;
     for (const h of ringHalves) h.rotation.y = -h.userData.dir * open;
     ringSlit.visible = open < 0.08;
     if (rk > 0 && rk < 1) {
-      const e = out3(sat((rk - 0.15) / 0.85)), dx = -Math.cos(TAB_A), dz = -Math.sin(TAB_A);
-      ringG.position.set(dx * 30 * e, -10 * e, dz * 30 * e);
-      ringG.rotation.set(e * 1.3, e * 0.5, e * 0.9);
-      ringG.scale.setScalar(1 - 0.45 * e);
+      const e = inOut(rk), dx = -Math.cos(TAB_A), dz = -Math.sin(TAB_A), f = smooth(0.45, 1, rk);
+      ringG.position.set(dx * 34 * e, -9 * f * f, dz * 34 * e + 6 * f);
+      ringG.rotation.set(0.5 * f, 0, -0.35 * f);
     }
 
     const ck = tc >= CUT_IN - 0.15 && tc < SEC_CLOSE
@@ -482,7 +485,7 @@ window.SEG7_3D = (function () {
       const fall = Math.sqrt(2 * (SURF - g.y0) / G), ti = g.ta - fall;
       let y = g.y0, x = g.x, z = g.z, s = g.s;
       if (tc > ti && tc < g.ta) {
-        const d = tc - ti; y = g.y0 + 0.5 * G * d * d;
+        const k = (tc - ti) / fall; y = g.y0 + (SURF - g.y0) * (1 - (1 - k) * (1 - k));
       } else if (tc >= g.ta) {
         const d = tc - g.ta;
         y = SURF + g.sink * (1 - Math.exp(-d * 0.8)) * 2.2 + 3 * sat(d / 4);
