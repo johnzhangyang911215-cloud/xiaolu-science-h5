@@ -1,0 +1,6 @@
+exclude:
+  - assets
+  - reference
+  - tools
+  - README.md
+  - AGENTS.md
